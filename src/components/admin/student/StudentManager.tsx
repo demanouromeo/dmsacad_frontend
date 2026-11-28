@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { Eraser, ImagePlus, Printer, Search, RefreshCw, Upload, Wand2 } from "lucide-react";
+import { Eraser, FileSignature, ImagePlus, Printer, Search, RefreshCw, Upload, Wand2 } from "lucide-react";
 import changeClasseIcon from "../../../assets/compo/eleve/change.png";
 import { useAuth } from "../../../auth/useAuth";
 import { useToast } from "../../../toast/useToast";
@@ -23,6 +23,7 @@ import StudentPhotoCell from "./StudentPhotoCell";
 import StudentPhotoDialog from "./StudentPhotoDialog";
 import ChangeClasseDialog from "./ChangeClasseDialog";
 import StudentSearchDialog from "./StudentSearchDialog";
+import StudentTransferDialog from "./StudentTransferDialog";
 import ImportDuplicatesDialog, { type IgnoredDuplicate } from "./ImportDuplicatesDialog";
 import ExistingStudentDialog, {
   type ExistingStudentChoice,
@@ -102,6 +103,7 @@ const StudentManager = () => {
   const [isSaving, setIsSaving] = useState(false);
   // Set when the typed matricule belongs to a student known from another school year: drives the
   // three-button dialog (enrol as is / update then enrol / cancel).
+  const [isTransferDialogOpen, setIsTransferDialogOpen] = useState(false);
   const [duplicatesSummary, setDuplicatesSummary] = useState<{
     imported: number;
     saved: number;
@@ -1247,6 +1249,20 @@ const StudentManager = () => {
                     </button>
                   </div>
                 )}
+                <div
+                  className="tooltip tooltip-left before:w-56 before:max-w-56 before:whitespace-normal before:text-center"
+                  data-tip={t.transferTooltip}
+                >
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-sm btn-square"
+                    aria-label={t.transferTooltip}
+                    disabled={classes.length === 0}
+                    onClick={() => setIsTransferDialogOpen(true)}
+                  >
+                    <FileSignature className="w-4 h-4" />
+                  </button>
+                </div>
                 <div className="tooltip tooltip-left before:w-44 before:max-w-44 before:whitespace-normal before:text-center" data-tip={t.attendanceSheetTooltip(selectedClasse?.classe_name ?? "")}>
                   <button
                     type="button"
@@ -1727,6 +1743,12 @@ const StudentManager = () => {
         student={photoDialogStudent}
         onClose={() => setPhotoDialogStudent(null)}
         onSaved={bumpPhotoVersion}
+      />
+      <StudentTransferDialog
+        open={isTransferDialogOpen}
+        classes={classes}
+        initialClasseId={selectedClasseId}
+        onClose={() => setIsTransferDialogOpen(false)}
       />
       <ImportDuplicatesDialog summary={duplicatesSummary} onClose={() => setDuplicatesSummary(null)} />
       <ExistingStudentDialog
