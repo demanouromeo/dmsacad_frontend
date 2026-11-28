@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   Camera,
   BarChart3,
+  Copy,
   Download,
   Eraser,
   Eye,
@@ -18,9 +19,10 @@ import {
 import { Capacitor } from "@capacitor/core";
 import { useAuth } from "../../../auth/useAuth";
 import { useToast } from "../../../toast/useToast";
+import CopyMarksDialog from "./CopyMarksDialog";
 import { useConfirm } from "../../../confirm/useConfirm";
 import { useLanguage } from "../../../i18n/useLanguage";
-import { markEntryManagerTranslations, markScanTranslations } from "../../../i18n/translations";
+import { copyMarksTranslations, markEntryManagerTranslations, markScanTranslations } from "../../../i18n/translations";
 import { ClasseReader } from "../../../dbmanger/ClasseReader";
 import { SubjectReader } from "../../../dbmanger/SubjectReader";
 import { StudentReader } from "../../../dbmanger/StudentReader";
@@ -102,6 +104,8 @@ const MarkEntryManager = () => {
   const [language] = useLanguage();
   const t = markEntryManagerTranslations[language];
   const scanT = markScanTranslations[language];
+  const copyT = copyMarksTranslations[language];
+  const [isCopyDialogOpen, setIsCopyDialogOpen] = useState(false);
   const schoolHeader = useSchoolHeader();
   const [isChartDialogOpen, setIsChartDialogOpen] = useState(false);
   const [isExportingAll, setIsExportingAll] = useState(false);
@@ -733,6 +737,94 @@ const MarkEntryManager = () => {
     }
   };
 
+  // Copies every student's mark of the current subject+term from one sequence (non-APC, ids 1/2)
+  // or competence (APC, subject_competence_id) to another. Only students with a real source mark
+  // are written (an empty source never erases an existing target mark).
+  const handleCopyMarks = async (sourceId: number, targetId: number) => {
+    setIsCopyDialogOpen(false);
+    if (selectedClasseId === null || selectedSubjectId === null) {
+      return;
+    }
+    const labelOf = (id: number): string =>
+      isApc
+        ? copyT.competenceLabel(
+            competences.findIndex((c) => c.subject_competence_id === id) + 1,
+            competences.find((c) => c.subject_competence_id === id)?.competence_text ?? "",
+          )
+        : copyT.sequenceLabel(id);
+    // Same lock key as the entry screen: APC = term id, non-APC = dbsequence of the target.
+    const targetLockSeq = isApc ? selectedTerm : computeDbSequence(selectedTerm, targetId);
+    if (locks.get(targetLockSeq) === true) {
+      showToast(copyT.locked, { type: "warning" });
+      return;
+    }
+    const confirmed = await confirm(
+      copyT.confirm(
+        selectedSubject?.subject_title ?? "",
+        selectedClasse?.classe_name ?? "",
+        labelOf(sourceId),
+        labelOf(targetId),
+      ),
+      { danger: true, confirmLabel: copyT.confirmBtn },
+    );
+    if (!confirmed) {
+      return;
+    }
+    setIsSaving(true);
+    const sourceRows = isApc
+      ? await MarkReader.fetchCompMarks(
+          accessToken,
+          connection,
+          schoolYear,
+          selectedClasseId,
+          selectedSubjectId,
+          selectedTerm,
+          sourceId,
+        )
+      : await MarkReader.fetchSeqMarks(
+          accessToken,
+          connection,
+          schoolYear,
+          selectedClasseId,
+          selectedSubjectId,
+          computeDbSequence(selectedTerm, sourceId),
+        );
+    const rows: MarkInput[] = sourceRows
+      .filter((r) => r.isEmpty !== 1)
+      .map((r) => ({ stud_id: r.stud_id, mark: Number(r.mark), isEmpty: 0 }));
+    if (rows.length === 0) {
+      setIsSaving(false);
+      showToast(copyT.nothing, { type: "warning" });
+      return;
+    }
+    const result = isApc
+      ? await MarkReader.saveCompMarks(
+          accessToken,
+          connection,
+          schoolYear,
+          selectedSubjectId,
+          selectedTerm,
+          targetId,
+          rows,
+        )
+      : await MarkReader.saveSeqMarks(
+          accessToken,
+          connection,
+          schoolYear,
+          selectedSubjectId,
+          computeDbSequence(selectedTerm, targetId),
+          rows,
+        );
+    setIsSaving(false);
+    showToast(result.status ? copyT.success(rows.length) : copyT.failure, {
+      type: result.status ? "info" : "danger",
+    });
+    if (result.status) {
+      await loadMarks();
+      loadFillRates();
+    }
+  };
+
   const handleScanValidate = async (rowsBySeq: Map<number, ScanImportRow[]>) => {
     setIsScanDialogOpen(false);
     if (selectedSubjectId === null || rowsBySeq.size === 0) {
@@ -1316,6 +1408,21 @@ const MarkEntryManager = () => {
                   </div>
                 </>
               )}
+              <div className="tooltip" data-tip={copyT.tooltip}>
+                <button
+                  type="button"
+                  className="btn btn-neutral btn-sm gap-2"
+                  disabled={
+                    selectedSubjectId === null ||
+                    roster.length === 0 ||
+                    isSaving ||
+                    (isApc && competences.length < 2)
+                  }
+                  onClick={() => setIsCopyDialogOpen(true)}
+                >
+                  <Copy className="w-4 h-4" />
+                </button>
+              </div>
               <button
                 type="button"
                 className="btn btn-neutral btn-sm gap-2"
@@ -1548,6 +1655,21 @@ const MarkEntryManager = () => {
           )}
         </>
       )}
+
+      <CopyMarksDialog
+        open={isCopyDialogOpen}
+        isApc={isApc}
+        options={
+          isApc
+            ? competences.map((c, i) => ({
+                id: c.subject_competence_id,
+                label: copyT.competenceLabel(i + 1, c.competence_text),
+              }))
+            : [1, 2].map((n) => ({ id: n, label: copyT.sequenceLabel(n) }))
+        }
+        onClose={() => setIsCopyDialogOpen(false)}
+        onValidate={handleCopyMarks}
+      />
 
       {scanResult && (
         <MarkSheetScanDialog
