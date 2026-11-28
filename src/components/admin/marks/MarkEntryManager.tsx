@@ -1303,7 +1303,7 @@ const MarkEntryManager = () => {
               />
 
               <div className="flex items-center gap-2">
-                <label className="font-medium">{t.entryModeLabel}</label>
+                <label className="font-medium hidden sm:inline">{t.entryModeLabel}</label>
                 <div className="join">
                   <button
                     type="button"
