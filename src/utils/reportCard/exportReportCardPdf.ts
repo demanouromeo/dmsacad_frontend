@@ -394,6 +394,11 @@ const drawStudentPage = (
     subject.competences.forEach((comp, compIndex) => {
       const lines = subjectLayout.compLines[compIndex];
       const textTop = rowY + competenceTopPadding;
+      // Thin rule between two competences of the same subject, across their text and N/20 cells.
+      if (compIndex > 0) {
+        doc.setLineWidth(0.1);
+        doc.line(colX("competence"), rowY, colX("n20") + colWidth("n20"), rowY);
+      }
       lines.forEach((line, lineIdx) => {
         doc.text(line, colX("competence") + 1, textTop + competenceLh * (lineIdx + 1));
       });
