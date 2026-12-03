@@ -205,11 +205,17 @@ export const exportTransferSheetToPdf = async (
   doc.setFont("helvetica", "bold");
   doc.setFontSize(12);
   doc.text(`N° ${BLANK}`, centerX, y + 14, { align: "center" });
-  doc.setFont("helvetica", "italic");
+  // Label (italic) + year (bold), measured so they never overlap and stay centered as one line.
+  const yearLabel = "Année Scolaire:";
+  const yearGap = 1.5;
   doc.setFontSize(10);
-  doc.text("Année Scolaire: ", centerX - 18, y + 22);
+  doc.setFont("helvetica", "italic");
+  const labelWidth = doc.getTextWidth(yearLabel);
   doc.setFont("helvetica", "bold");
-  doc.text(info.schoolYear, centerX + 4, y + 22);
+  const yearX = centerX - (labelWidth + yearGap + doc.getTextWidth(info.schoolYear)) / 2;
+  doc.text(info.schoolYear, yearX + labelWidth + yearGap, y + 22);
+  doc.setFont("helvetica", "italic");
+  doc.text(yearLabel, yearX, y + 22);
 
   y += 36;
   doc.setFontSize(11);
