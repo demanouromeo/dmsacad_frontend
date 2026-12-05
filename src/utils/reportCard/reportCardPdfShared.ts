@@ -51,6 +51,46 @@ export const drawLabelValue = (
   doc.setFont("helvetica", "normal");
 };
 
+// A name too long for `maxWidth` keeps as many whole words as fit, then the initial of the next one
+// and a dot: "... HADIDJA épse MAHMOUDOU" -> "... HADIDJA épse M.". A single word still too long is
+// cut and ends with "." too. Measured with the current font.
+export const abbreviateNameToWidth = (doc: jsPDF, name: string, maxWidth: number): string => {
+  const fits = (text: string): boolean => doc.getTextWidth(text) <= maxWidth;
+  const words = name.trim().split(/\s+/);
+  const full = words.join(" ");
+  if (fits(full)) {
+    return full;
+  }
+  for (let k = words.length - 1; k >= 1; k--) {
+    const candidate = `${words.slice(0, k).join(" ")} ${words[k].charAt(0)}.`;
+    if (fits(candidate)) {
+      return candidate;
+    }
+  }
+  let cut = full;
+  while (cut.length > 1 && !fits(`${cut}.`)) {
+    cut = cut.slice(0, -1).trimEnd();
+  }
+  return `${cut}.`;
+};
+
+// "Professeur Principal: <name>" of the bulletin header, the name abbreviated so it always stops
+// before the right-hand column (which starts with "Sexe:").
+export const drawClassMaster = (
+  doc: jsPDF,
+  name: string,
+  x: number,
+  y: number,
+  rightColX: number,
+): void => {
+  const label = "Professeur Principal:";
+  doc.setFont("helvetica", "normal");
+  const valueX = x + doc.getTextWidth(`${label} `);
+  doc.setFont("helvetica", "bold");
+  const value = name.trim() ? abbreviateNameToWidth(doc, name, rightColX - 2 - valueX) : "";
+  drawLabelValue(doc, label, value, x, y);
+};
+
 // Passport-photo-style box in the top-right corner of the student info block, matching every
 // sample RC's layout. Draws the student's actual photo when one was loaded (see
 // StudentReader.loadStudentPhotoImage), otherwise a hand-drawn grey silhouette - same "no icon

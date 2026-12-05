@@ -22,6 +22,7 @@ import {
   loadStaticImage,
   PHOTO_WIDTH,
   truncateToWidth,
+  drawClassMaster,
 } from "./reportCardPdfShared";
 import type {
   AnnualClasseStats,
@@ -569,7 +570,7 @@ const drawStudentPage = (
   );
   drawLabelValue(doc, "Année scolaire:", year, rightColX, infoY);
   infoY += infoLh;
-  drawLabelValue(doc, "Professeur Principal:", classe.classe_master_name ?? "", leftColX, infoY);
+  drawClassMaster(doc, classe.classe_master_name ?? "", leftColX, infoY, rightColX);
   drawLabelValue(
     doc,
     "Sexe:",

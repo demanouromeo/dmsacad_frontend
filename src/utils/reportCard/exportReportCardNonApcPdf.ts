@@ -26,6 +26,7 @@ import {
   PHOTO_WIDTH,
   truncateToWidth,
   type GroupedSubjects,
+  drawClassMaster,
 } from "./reportCardPdfShared";
 import type {
   ReportCardClasseStats,
@@ -190,7 +191,7 @@ const drawStudentPage = (
   );
   drawLabelValue(doc, "Année scolaire:", year, rightColX, infoY);
   infoY += infoLh;
-  drawLabelValue(doc, "Professeur Principal:", classe.classe_master_name ?? "", leftColX, infoY);
+  drawClassMaster(doc, classe.classe_master_name ?? "", leftColX, infoY, rightColX);
   drawLabelValue(
     doc,
     "Sexe:",
