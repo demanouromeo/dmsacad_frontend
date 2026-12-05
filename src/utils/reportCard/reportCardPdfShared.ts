@@ -91,6 +91,49 @@ export const drawClassMaster = (
   drawLabelValue(doc, label, value, x, y);
 };
 
+// Smallest size a teacher name may be shrunk to in order to keep all its words but the last.
+const MIN_TEACHER_FONT_SIZE = 5;
+
+// Fits a teacher name in its cell. Too long: every word is kept except the last, reduced to its
+// initial ("Mr KADA ZOUMANE RODRIGUE APOLLO" -> "Mr KADA ZOUMANE RODRIGUE A."), shrinking the font
+// down to MIN_TEACHER_FONT_SIZE if needed. If even that is too long, fewer whole words are kept
+// (at the normal size), still ending with an initial and ".". Uses the current font.
+export const fitTeacherName = (
+  doc: jsPDF,
+  name: string,
+  maxWidth: number,
+  fontSize: number,
+): { text: string; size: number } => {
+  const widthAt = (text: string, size: number): number => {
+    doc.setFontSize(size);
+    return doc.getTextWidth(text);
+  };
+  const words = name.trim().split(/\s+/);
+  const full = words.join(" ");
+  if (widthAt(full, fontSize) <= maxWidth) {
+    return { text: full, size: fontSize };
+  }
+  const abbreviated = (k: number): string => `${words.slice(0, k).join(" ")} ${words[k].charAt(0)}.`;
+  if (words.length > 1) {
+    const preferred = abbreviated(words.length - 1);
+    const width = widthAt(preferred, fontSize);
+    const size = width <= maxWidth ? fontSize : (fontSize * maxWidth) / width;
+    if (size >= MIN_TEACHER_FONT_SIZE) {
+      return { text: preferred, size };
+    }
+    for (let k = words.length - 2; k >= 1; k--) {
+      if (widthAt(abbreviated(k), fontSize) <= maxWidth) {
+        return { text: abbreviated(k), size: fontSize };
+      }
+    }
+  }
+  let cut = full;
+  while (cut.length > 1 && widthAt(`${cut}.`, fontSize) > maxWidth) {
+    cut = cut.slice(0, -1).trimEnd();
+  }
+  return { text: `${cut}.`, size: fontSize };
+};
+
 // Passport-photo-style box in the top-right corner of the student info block, matching every
 // sample RC's layout. Draws the student's actual photo when one was loaded (see
 // StudentReader.loadStudentPhotoImage), otherwise a hand-drawn grey silhouette - same "no icon

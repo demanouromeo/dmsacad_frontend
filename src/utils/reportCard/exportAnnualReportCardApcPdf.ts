@@ -19,6 +19,7 @@ import {
   PHOTO_WIDTH,
   truncateToWidth,
   drawClassMaster,
+  fitTeacherName,
 } from "./reportCardPdfShared";
 import type { AnnualClasseStats, AnnualStudentDataApc } from "../../interfaces/AnnualReportCard";
 
@@ -39,16 +40,16 @@ const LEFT_X = 14;
 const RIGHT_X = 196;
 
 const COLS = {
-  matiere: 40,
-  n1: 14,
-  n2: 14,
-  n3: 14,
+  matiere: 45.5,
+  n1: 12.5,
+  n2: 12.5,
+  n3: 12.5,
   moy: 14,
   coef: 10,
   mcoef: 16,
   cote: 12,
   minmax: 20,
-  appr: 28,
+  appr: 27,
 };
 const COL_KEYS = ["matiere", "n1", "n2", "n3", "moy", "coef", "mcoef", "cote", "minmax", "appr"] as const;
 const COL_BOUNDS: number[] = (() => {
@@ -151,7 +152,7 @@ const drawMarksTable = (doc: jsPDF, student: AnnualStudentDataApc, startY: numbe
   doc.text("[Min-Max]", colCenter("minmax"), headerMidY, { align: "center" });
   doc.setFontSize(fontSize - 1);
   doc.text(
-    "Appr & visa de l'ensei.",
+    "Appr & visa de l'ens.",
     colCenter("appr"),
     headerMidY,
     { align: "center", maxWidth: colWidth("appr") - 1 },
@@ -173,18 +174,21 @@ const drawMarksTable = (doc: jsPDF, student: AnnualStudentDataApc, startY: numbe
       doc.rect(colX("moy"), rowTop, colWidth("moy"), rowHeight, "F");
     }
 
-    // Teacher name: one point smaller than the row text, truncated at that same size.
-    doc.setFontSize(fontSize - 1);
-    const staffText = subject.staffLabel
-      ? truncateToWidth(doc, subject.staffLabel, colWidth("matiere") - 2)
-      : "";
+    // Teacher name: one point smaller than the row text; a too long one is abbreviated like on the
+    // term bulletin (see fitTeacherName), measured in the italic it is drawn with.
+    doc.setFont("helvetica", "italic");
+    const staff = subject.staffLabel
+      ? fitTeacherName(doc, subject.staffLabel, colWidth("matiere") - 2, fontSize - 1)
+      : null;
+    const staffText = staff?.text ?? "";
+    doc.setFont("helvetica", "normal");
     doc.setFontSize(fontSize);
     const titleText = truncateToWidth(doc, subject.subjectTitle, colWidth("matiere") - 2);
     doc.setFont("helvetica", "bold");
     doc.text(titleText, colX("matiere") + 1, staffText ? midY - lh / 2 : midY);
-    if (staffText) {
+    if (staff) {
       doc.setFont("helvetica", "italic");
-      doc.setFontSize(fontSize - 1);
+      doc.setFontSize(staff.size);
       doc.text(staffText, colX("matiere") + 1, midY + lh / 2);
       doc.setFontSize(fontSize);
     }
