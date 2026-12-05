@@ -317,7 +317,7 @@ export const drawPdfFooters = (
   const leftX = 14;
   const rightX = pageWidth - 14;
   const lineY = pageHeight - 16;
-  const textY = pageHeight - 9;
+  const textY = pageHeight - 11.5;
   const iconSize = 4;
 
   for (let page = 1; page <= pageCount; page++) {
