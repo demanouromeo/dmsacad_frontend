@@ -359,16 +359,18 @@ const drawStudentPage = (
     // Where the actual content (MATIÈRES/competence text/etc.) starts, after the row's top padding.
     const contentTop = blockTop + CELL_ROW_TOP_PADDING * competenceLh;
 
-    // MATIÈRES cell: subject title (bold) + staff label (normal), vertically centered, drawn at
-    // matiereFontSize (one point above the base font) - truncation is measured at that same size so
-    // the "..." cutoff still matches what's actually rendered.
+    // MATIÈRES cell: subject title (bold) + staff label (normal), vertically centered. The title is
+    // drawn at matiereFontSize (one point above the base font), the teacher name one point smaller -
+    // each truncation is measured at its own size so the "..." cutoff matches what's rendered.
     doc.setFontSize(matiereFontSize);
     doc.setFont("helvetica", "bold");
     const titleText = truncateToWidth(doc, subject.subjectTitle, colWidth("matiere") - 2);
     doc.setFont("helvetica", "normal");
+    doc.setFontSize(matiereFontSize - 1);
     const staffText = subject.staffLabel
       ? truncateToWidth(doc, subject.staffLabel, colWidth("matiere") - 2)
       : "";
+    doc.setFontSize(matiereFontSize);
     const matiereMidY = centerTextY(contentTop, contentHeight, matiereFontSize);
     doc.setFont("helvetica", "bold");
     doc.text(
@@ -379,6 +381,7 @@ const drawStudentPage = (
     );
     if (staffText) {
       doc.setFont("helvetica", "normal");
+      doc.setFontSize(matiereFontSize - 1);
       doc.text(staffText, colCenter("matiere"), matiereMidY + matiereLh / 2, { align: "center" });
     }
     doc.setFontSize(fontSize);

@@ -183,15 +183,20 @@ const drawMarksTable = (
         doc.rect(colX("moy"), rowTop, colWidth("moy"), rowHeight, "F");
       }
 
+      // Teacher name: one point smaller than the row text, truncated at that same size.
+      doc.setFontSize(fontSize - 1);
       const staffText = row.staffLabel
         ? truncateToWidth(doc, `(${row.staffLabel})`, colWidth("matiere") - 2)
         : "";
+      doc.setFontSize(fontSize);
       const titleText = truncateToWidth(doc, row.subjectTitle, colWidth("matiere") - 2);
       doc.setFont("helvetica", "bold");
       doc.text(titleText, colX("matiere") + 1, staffText ? midY - lh / 2 : midY);
       if (staffText) {
         doc.setFont("helvetica", "italic");
+        doc.setFontSize(fontSize - 1);
         doc.text(staffText, colX("matiere") + 1, midY + lh / 2);
+        doc.setFontSize(fontSize);
       }
       doc.setFont("helvetica", "normal");
 
