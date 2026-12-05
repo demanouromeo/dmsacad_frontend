@@ -306,7 +306,11 @@ const drawMailIcon = (doc: jsPDF, x: number, y: number, size: number): void => {
 // every page of every export without having to touch each export's own page-creation logic.
 // `header` is optional only because exportRowsToPdf's own `schoolHeader` param is optional (a
 // caller with no header at all still gets the plain footer, just no watermark).
-export const drawPdfFooters = (doc: jsPDF, header?: SchoolHeader): void => {
+export const drawPdfFooters = (
+  doc: jsPDF,
+  header?: SchoolHeader,
+  { showPageNumber = true }: { showPageNumber?: boolean } = {},
+): void => {
   const pageCount = doc.getNumberOfPages();
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
@@ -343,18 +347,26 @@ export const drawPdfFooters = (doc: jsPDF, header?: SchoolHeader): void => {
 
     doc.setFont("helvetica", "italic");
     doc.setTextColor(0, 0, 0);
-    doc.text(`@Copy Right ${new Date().getFullYear()}`, rightX - 30, textY, {
+    // Without a page number the copyright takes the right edge itself.
+    doc.text(`@Copy Right ${new Date().getFullYear()}`, showPageNumber ? rightX - 30 : rightX, textY, {
       align: "right",
     });
 
-    doc.setFont("helvetica", "normal");
-    doc.text(`Page ${page}/${pageCount}`, rightX, textY, { align: "right" });
+    if (showPageNumber) {
+      doc.setFont("helvetica", "normal");
+      doc.text(`Page ${page}/${pageCount}`, rightX, textY, { align: "right" });
+    }
   }
 
   doc.setTextColor(0, 0, 0);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(12);
 };
+
+// Footer of the report cards ("bulletins") only: same as drawPdfFooters but without page numbers -
+// each page is one student's own bulletin, so a position in the whole classe's file means nothing.
+export const drawReportCardFooters = (doc: jsPDF, header?: SchoolHeader): void =>
+  drawPdfFooters(doc, header, { showPageNumber: false });
 
 // CSV has no room for the logo or the side-by-side layout, so this reduces the same fields to a
 // handful of plain text rows prepended above the column headers - same information, no image.

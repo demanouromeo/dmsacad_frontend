@@ -1,5 +1,5 @@
 import type { jsPDF } from "jspdf";
-import { drawPdfFooters, drawPdfLetterhead, type SchoolHeader } from "../exportHeader";
+import { drawReportCardFooters, drawPdfLetterhead, type SchoolHeader } from "../exportHeader";
 import { computeResponsable } from "../schoolTypes";
 import { saveOrShareBlob } from "../nativeFileSave";
 import {
@@ -594,6 +594,6 @@ export const exportAnnualReportCardsApcToPdf = async (
     );
   });
 
-  drawPdfFooters(doc, schoolHeader);
+  drawReportCardFooters(doc, schoolHeader);
   await saveOrShareBlob(doc.output("blob"), filename);
 };

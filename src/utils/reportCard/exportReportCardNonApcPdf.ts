@@ -2,7 +2,7 @@ import type { jsPDF } from "jspdf";
 import goodProgressImg from "../../assets/compo/rc/good.png";
 import badProgressImg from "../../assets/compo/rc/bad.png";
 import baisseProgressImg from "../../assets/compo/rc/baisse.png";
-import { drawPdfFooters, drawPdfLetterhead, type SchoolHeader } from "../exportHeader";
+import { drawReportCardFooters, drawPdfLetterhead, type SchoolHeader } from "../exportHeader";
 import { computeResponsable } from "../schoolTypes";
 import { saveOrShareBlob } from "../nativeFileSave";
 import {
@@ -608,6 +608,6 @@ export const exportNonApcReportCardsToPdf = async (
     );
   });
 
-  drawPdfFooters(doc, schoolHeader);
+  drawReportCardFooters(doc, schoolHeader);
   await saveOrShareBlob(doc.output("blob"), filename);
 };
