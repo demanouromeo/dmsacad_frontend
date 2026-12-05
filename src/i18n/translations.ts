@@ -546,6 +546,10 @@ export const staffManagerTranslations = {
       "Échec de l'enregistrement : ce login ou ce numéro de téléphone est déjà utilisé par un autre membre du personnel.",
     addFailure: "Échec de l'ajout du personnel.",
     updateSuccess: "Personnel mis à jour avec succès.",
+    leaveCenseurConfirm: (name: string, classes: string) =>
+      `${name} est désigné(e) « Censeur » des classes suivantes : ${classes}. Changer sa fonction mettra le Censeur de ces classes à vide (null). Confirmez-vous la modification ?`,
+    leaveSgConfirm: (name: string, classes: string) =>
+      `${name} est désigné(e) « Surveillant Général (SG) » des classes suivantes : ${classes}. Changer sa fonction mettra le SG de ces classes à vide (null). Confirmez-vous la modification ?`,
     updateDuplicate:
       "Échec de la mise à jour : ce login ou ce numéro de téléphone est déjà utilisé par un autre membre du personnel.",
     updateFailure: "Échec de la modification du personnel.",
@@ -667,6 +671,10 @@ export const staffManagerTranslations = {
       "Failed to save: this login or phone number is already used by another staff member.",
     addFailure: "Failed to add the staff member.",
     updateSuccess: "Staff member successfully updated.",
+    leaveCenseurConfirm: (name: string, classes: string) =>
+      `${name} is assigned as "Vice principal (Censeur)" of these classes: ${classes}. Changing the function will leave these classes without a Censeur. Do you confirm the update?`,
+    leaveSgConfirm: (name: string, classes: string) =>
+      `${name} is assigned as "Discipline master (SG)" of these classes: ${classes}. Changing the function will leave these classes without an SG. Do you confirm the update?`,
     updateDuplicate:
       "Failed to update: this login or phone number is already used by another staff member.",
     updateFailure: "Failed to update the staff member.",

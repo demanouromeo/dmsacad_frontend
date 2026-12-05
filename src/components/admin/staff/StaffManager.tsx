@@ -276,8 +276,7 @@ const StaffManager = () => {
       );
       return;
     }
-    setIsSaving(true);
-    const result = await StaffReader.updateStaff(accessToken, connection, schoolYear, [
+    const updates = [
       {
         staff_id: staff.staff_id,
         name: trimmedName,
@@ -290,7 +289,28 @@ const StaffManager = () => {
         acc_id: staff.acc_id,
         ...(trimmedNewPassword ? { pwd: trimmedNewPassword } : {}),
       },
-    ]);
+    ];
+    setIsSaving(true);
+    let result = await StaffReader.updateStaff(accessToken, connection, schoolYear, updates);
+    // The staff is SG / Censeur of classes this year and is leaving that function: the server
+    // changed nothing yet - ask, then resend with the confirmation.
+    if (result.code === "STAFF_IS_SG" || result.code === "STAFF_IS_CENSEUR") {
+      const isSg = result.code === "STAFF_IS_SG";
+      const buildMessage = isSg ? t.leaveSgConfirm : t.leaveCenseurConfirm;
+      setIsSaving(false);
+      const confirmed = await confirm(
+        buildMessage(result.staff_name ?? "", (result.classes ?? []).join(", ")),
+        { danger: true },
+      );
+      if (!confirmed) {
+        return;
+      }
+      setIsSaving(true);
+      result = await StaffReader.updateStaff(accessToken, connection, schoolYear, updates, {
+        clearSg: isSg,
+        clearVp: !isSg,
+      });
+    }
     setIsSaving(false);
     if (result.status) {
       showToast(t.updateSuccess, { type: "info" });

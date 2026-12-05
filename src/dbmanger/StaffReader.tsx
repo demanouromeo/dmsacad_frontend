@@ -170,7 +170,12 @@ export class StaffReader {
       acc_id: number;
       pwd?: string;
     }[],
-  ): Promise<ApiResult> => {
+    // Confirms that a staff leaving the SG / Censeur function may be removed from that role on this
+    // year's classes.
+    confirmed: { clearSg?: boolean; clearVp?: boolean } = {},
+  ): Promise<
+    ApiResult & { code?: "STAFF_IS_SG" | "STAFF_IS_CENSEUR"; staff_name?: string; classes?: string[] }
+  > => {
     return StaffReader.postJson(
       "api/staffs/updateManyStaffs",
       accessToken,
@@ -184,6 +189,8 @@ export class StaffReader {
           updates.map((u) => ({ ...u, pwd: u.pwd ?? "" })),
         ),
         data_size: updates.length,
+        clear_sg: confirmed.clearSg ? "1" : "0",
+        clear_vp: confirmed.clearVp ? "1" : "0",
       },
       "updateStaff",
     );
