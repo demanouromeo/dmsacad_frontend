@@ -96,7 +96,7 @@ const MARKS_TO_ROW2_GAP = 6;
 const ROW2_HEIGHT = 34;
 const ROW3_HEIGHT = 34;
 const FIXED_BLOCKS_HEIGHT = MARKS_TO_ROW2_GAP + ROW2_HEIGHT + ROW3_HEIGHT;
-const BOTTOM_MARGIN = 20;
+const BOTTOM_MARGIN = 17;
 
 interface TableLayout {
   fontSize: number;

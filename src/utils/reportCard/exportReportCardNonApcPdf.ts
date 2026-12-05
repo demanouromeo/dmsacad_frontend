@@ -80,7 +80,7 @@ const MARKS_TO_RESULTS_GAP = 8;
 // Block B (6 header + 5*5 rows) + Block C (6 header + 20 content) - estimated once, same "only the
 // subject table body scales with content" precedent as the APC layout's FIXED_BLOCKS_HEIGHT.
 const FIXED_BLOCKS_HEIGHT = MARKS_TO_RESULTS_GAP + (6 + 10) + (6 + 25) + (6 + 20);
-const BOTTOM_MARGIN = 20;
+const BOTTOM_MARGIN = 17;
 
 interface TableLayout {
   fontSize: number;

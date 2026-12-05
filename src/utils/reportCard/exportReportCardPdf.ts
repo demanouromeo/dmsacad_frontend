@@ -30,7 +30,7 @@ const COLOR_RED_TEXT: [number, number, number] = [220, 38, 38];
 // 9 logical table columns, widths in mm, summing to the 182mm content width used everywhere else
 // in the app (14mm margins on an A4/210mm page).
 const COLS = {
-  matiere: 24,
+  matiere: 34,
   competence: 60,
   n20: 10,
   moy: 12,
@@ -38,7 +38,7 @@ const COLS = {
   mcoef: 14,
   cote: 10,
   minmax: 18,
-  appr: 24,
+  appr: 14,
 };
 const LEFT_X = 14;
 const COL_KEYS = [
@@ -171,7 +171,7 @@ const MARKS_TO_RESULTS_GAP = 3;
 // competences, so they're estimated once rather than re-measured per font-size candidate; only the
 // subject table body scales with content.
 const FIXED_BLOCKS_HEIGHT = 8 + 24 + 60 + 6 + (MARKS_TO_RESULTS_GAP - 4);
-const BOTTOM_MARGIN = 20;
+const BOTTOM_MARGIN = 17;
 const FONT_SIZE_CANDIDATES = [8, 7.5, 7, 6.5, 6, 5.5, 5];
 
 const chooseLayout = (
@@ -310,12 +310,16 @@ const drawStudentPage = (
     );
   };
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(headerBumpFontSize);
+  // Column labels are half a point smaller than the header size ("Coef" keeps the full size).
+  const headerLabelFontSize = headerBumpFontSize - 0.5;
+  doc.setFontSize(headerLabelFontSize);
   drawCenteredHeaderLines(["MATIÈRES"], colCenter("matiere"), headerBumpLh);
   drawCenteredHeaderLines(["COMPÉTENCES ÉVALUÉES"], colCenter("competence"), headerBumpLh);
   drawCenteredHeaderLines(["N/20"], colCenter("n20"), headerBumpLh);
   drawCenteredHeaderLines(["MOY"], colCenter("moy"), headerBumpLh);
+  doc.setFontSize(headerBumpFontSize);
   drawCenteredHeaderLines(["Coef"], colCenter("coef"), headerBumpLh);
+  doc.setFontSize(headerLabelFontSize);
   drawCenteredHeaderLines(
     doc.splitTextToSize("M x Coef", colWidth("mcoef") - 1),
     colCenter("mcoef"),

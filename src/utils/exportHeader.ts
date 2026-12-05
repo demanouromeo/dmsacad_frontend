@@ -309,15 +309,16 @@ const drawMailIcon = (doc: jsPDF, x: number, y: number, size: number): void => {
 export const drawPdfFooters = (
   doc: jsPDF,
   header?: SchoolHeader,
-  { showPageNumber = true }: { showPageNumber?: boolean } = {},
+  // bottomShift (mm) moves the whole footer down, i.e. shrinks the bottom margin.
+  { showPageNumber = true, bottomShift = 0 }: { showPageNumber?: boolean; bottomShift?: number } = {},
 ): void => {
   const pageCount = doc.getNumberOfPages();
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
   const leftX = 14;
   const rightX = pageWidth - 14;
-  const lineY = pageHeight - 16;
-  const textY = pageHeight - 11.5;
+  const lineY = pageHeight - 16 + bottomShift;
+  const textY = pageHeight - 11.5 + bottomShift;
   const iconSize = 4;
 
   for (let page = 1; page <= pageCount; page++) {
@@ -364,9 +365,10 @@ export const drawPdfFooters = (
 };
 
 // Footer of the report cards ("bulletins") only: same as drawPdfFooters but without page numbers -
-// each page is one student's own bulletin, so a position in the whole classe's file means nothing.
+// each page is one student's own bulletin, so a position in the whole classe's file means nothing -
+// and with a bottom margin 3mm smaller (their BOTTOM_MARGIN gives that room to the content).
 export const drawReportCardFooters = (doc: jsPDF, header?: SchoolHeader): void =>
-  drawPdfFooters(doc, header, { showPageNumber: false });
+  drawPdfFooters(doc, header, { showPageNumber: false, bottomShift: 3 });
 
 // CSV has no room for the logo or the side-by-side layout, so this reduces the same fields to a
 // handful of plain text rows prepended above the column headers - same information, no image.
