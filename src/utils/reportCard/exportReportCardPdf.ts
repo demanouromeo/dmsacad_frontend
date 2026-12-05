@@ -192,6 +192,49 @@ const chooseLayout = (
   return best as StudentLayout;
 };
 
+// Smallest size a teacher name may be shrunk to in order to keep all its words but the last.
+const MIN_TEACHER_FONT_SIZE = 5;
+
+// Fits a teacher name in its cell. Too long: every word is kept except the last, reduced to its
+// initial ("Mr KADA ZOUMANE RODRIGUE APOLLO" -> "Mr KADA ZOUMANE RODRIGUE A."), shrinking the font
+// down to MIN_TEACHER_FONT_SIZE if needed. If even that is too long, fewer whole words are kept
+// (at the normal size), still ending with an initial and ".". Uses the current font.
+const fitTeacherName = (
+  doc: jsPDF,
+  name: string,
+  maxWidth: number,
+  fontSize: number,
+): { text: string; size: number } => {
+  const widthAt = (text: string, size: number): number => {
+    doc.setFontSize(size);
+    return doc.getTextWidth(text);
+  };
+  const words = name.trim().split(/\s+/);
+  const full = words.join(" ");
+  if (widthAt(full, fontSize) <= maxWidth) {
+    return { text: full, size: fontSize };
+  }
+  const abbreviated = (k: number): string => `${words.slice(0, k).join(" ")} ${words[k].charAt(0)}.`;
+  if (words.length > 1) {
+    const preferred = abbreviated(words.length - 1);
+    const width = widthAt(preferred, fontSize);
+    const size = width <= maxWidth ? fontSize : (fontSize * maxWidth) / width;
+    if (size >= MIN_TEACHER_FONT_SIZE) {
+      return { text: preferred, size };
+    }
+    for (let k = words.length - 2; k >= 1; k--) {
+      if (widthAt(abbreviated(k), fontSize) <= maxWidth) {
+        return { text: abbreviated(k), size: fontSize };
+      }
+    }
+  }
+  let cut = full;
+  while (cut.length > 1 && widthAt(`${cut}.`, fontSize) > maxWidth) {
+    cut = cut.slice(0, -1).trimEnd();
+  }
+  return { text: `${cut}.`, size: fontSize };
+};
+
 const drawStudentPage = (
   doc: jsPDF,
   student: ReportCardStudentData,
@@ -370,10 +413,10 @@ const drawStudentPage = (
     doc.setFont("helvetica", "bold");
     const titleText = truncateToWidth(doc, subject.subjectTitle, colWidth("matiere") - 2);
     doc.setFont("helvetica", "normal");
-    doc.setFontSize(matiereFontSize - 1);
-    const staffText = subject.staffLabel
-      ? truncateToWidth(doc, subject.staffLabel, colWidth("matiere") - 2)
-      : "";
+    const staff = subject.staffLabel
+      ? fitTeacherName(doc, subject.staffLabel, colWidth("matiere") - 2, matiereFontSize - 1)
+      : null;
+    const staffText = staff?.text ?? "";
     doc.setFontSize(matiereFontSize);
     const matiereMidY = centerTextY(contentTop, contentHeight, matiereFontSize);
     doc.setFont("helvetica", "bold");
@@ -383,9 +426,9 @@ const drawStudentPage = (
       staffText ? matiereMidY - matiereLh / 2 : matiereMidY,
       { align: "center" },
     );
-    if (staffText) {
+    if (staff) {
       doc.setFont("helvetica", "normal");
-      doc.setFontSize(matiereFontSize - 1);
+      doc.setFontSize(staff.size);
       doc.text(staffText, colCenter("matiere"), matiereMidY + matiereLh / 2, { align: "center" });
     }
     doc.setFontSize(fontSize);
