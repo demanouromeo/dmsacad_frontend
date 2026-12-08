@@ -110,7 +110,8 @@ const LoginForm = () => {
       showToast(t.fetchSchoolsError, { type: "danger", group: SERVER_UNREACHABLE_TOAST_GROUP });
       setSchoolList([]);
     } else {
-      setSchoolList(list);
+      // Alphabetical, whatever order the backend lists them in.
+      setSchoolList([...list].sort((a, b) => a.localeCompare(b)));
     }
     setIsLoading(false);
   };
