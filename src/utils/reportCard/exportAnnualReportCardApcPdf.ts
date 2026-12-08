@@ -19,6 +19,7 @@ import {
   PHOTO_WIDTH,
   truncateToWidth,
   drawClassMaster,
+  drawStudentName,
   fitTeacherName,
 } from "./reportCardPdfShared";
 import type { AnnualClasseStats, AnnualStudentDataApc } from "../../interfaces/AnnualReportCard";
@@ -542,7 +543,7 @@ const drawStudentPage = (
   doc.setFontSize(9);
   const leftColX = LEFT_X;
   const rightColX = centerX + 6;
-  drawLabelValue(doc, "Nom(s) et prénom(s):", `${student.name} ${student.surname}`.trim(), leftColX, infoY);
+  drawStudentName(doc, `${student.name} ${student.surname}`.trim(), leftColX, infoY, rightColX);
   drawLabelValue(doc, "Classe:", classe.classe_name, rightColX, infoY);
   infoY += infoLh;
   drawLabelValue(doc, "Matricule:", student.matricule, leftColX, infoY);
