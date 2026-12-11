@@ -15,6 +15,10 @@ const PV_CELL_PADDING = { top: 0.75, bottom: 0.5, left: 1, right: 1 };
 
 export type PvOrientation = "portrait" | "landscape";
 
+// The footer rule sits 16mm above the bottom of the page (see drawPdfFooters) and autoTable's own
+// bottom margin is only ~14mm, so the table must stop higher or its last row runs into the footer.
+const PV_BOTTOM_MARGIN = 19;
+
 const TERM_ORDINAL: Record<number, string> = { 1: "PREMIER", 2: "DEUXIÈME", 3: "TROISIÈME" };
 
 const fullName = (row: { name: string; surname: string }): string =>
@@ -142,6 +146,7 @@ export const exportPvTermToPdf = async (
     head: [head],
     body,
     theme: "grid",
+    margin: { bottom: PV_BOTTOM_MARGIN },
     styles: { fontSize: 8, cellPadding: PV_CELL_PADDING },
     headStyles: { fillColor: [41, 128, 185], textColor: [255, 255, 255], lineWidth: 0 },
     bodyStyles: { textColor: [0, 0, 0], fillColor: [255, 255, 255], lineColor: [0, 0, 0], lineWidth: 0.05 },
@@ -219,6 +224,7 @@ export const exportPvAnnualToPdf = async (
     head,
     body,
     theme: "grid",
+    margin: { bottom: PV_BOTTOM_MARGIN },
     styles: { fontSize: 7.5, cellPadding: PV_CELL_PADDING },
     headStyles: { fillColor: [41, 128, 185], textColor: [255, 255, 255], lineWidth: 0 },
     bodyStyles: { textColor: [0, 0, 0], fillColor: [255, 255, 255], lineColor: [0, 0, 0], lineWidth: 0.05 },

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { FileSpreadsheet, Printer } from "lucide-react";
 import { useAuth } from "../../../auth/useAuth";
 import { useToast } from "../../../toast/useToast";
+import { MyConstants } from "../../../dbmanger/MyConstants";
 import { useSchoolHeader } from "../../../hooks/useSchoolHeader";
 import { ClasseReader } from "../../../dbmanger/ClasseReader";
 import type { Classe } from "../../../interfaces/Classe";
@@ -105,8 +106,20 @@ const PvManager = () => {
   const [isLoadingClasses, setIsLoadingClasses] = useState(false);
   const [selectedClasseId, setSelectedClasseId] = useState<number | null>(null);
   const [selectedTerm, setSelectedTerm] = useState(TERMS[0]);
-  const [sortMode, setSortMode] = useState<PvSortMode>("alpha");
-  const [orientation, setOrientation] = useState<PvOrientation>("portrait");
+  const [sortMode, setSortMode] = useState<PvSortMode>(() =>
+    localStorage.getItem(MyConstants.PV_SORT_MODE_KEY) === "merit" ? "merit" : "alpha",
+  );
+  const [orientation, setOrientation] = useState<PvOrientation>(() =>
+    localStorage.getItem(MyConstants.PV_ORIENTATION_KEY) === "landscape" ? "landscape" : "portrait",
+  );
+
+  useEffect(() => {
+    localStorage.setItem(MyConstants.PV_SORT_MODE_KEY, sortMode);
+  }, [sortMode]);
+
+  useEffect(() => {
+    localStorage.setItem(MyConstants.PV_ORIENTATION_KEY, orientation);
+  }, [orientation]);
 
   const [isSaving, setIsSaving] = useState(false);
   const [printProgress, setPrintProgress] = useState<LoadingOverlayProgress | null>(null);

@@ -43,6 +43,9 @@ export class MyConstants {
   // backend (there's no DB column for it), see ScholarshipManager.tsx.
   public static SCHOLARSHIP_MIN_AVG_KEY = "scholarshipMinAvg";
   public static DEFAULT_SCHOLARSHIP_MIN_AVG = 12.5;
+  // Last sort order and PDF orientation picked on the "Procès Verbaux" screen, see PvManager.tsx.
+  public static PV_SORT_MODE_KEY = "pvSortMode";
+  public static PV_ORIENTATION_KEY = "pvOrientation";
 
   public static getBackendTarget = (): BackendTarget => {
     return (
