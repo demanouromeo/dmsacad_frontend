@@ -13,6 +13,8 @@ import { saveOrShareBlob } from "../nativeFileSave";
 // only, white body with thin gray borders, tight cell padding.
 const PV_CELL_PADDING = { top: 0.75, bottom: 0.5, left: 1, right: 1 };
 
+export type PvOrientation = "portrait" | "landscape";
+
 const TERM_ORDINAL: Record<number, string> = { 1: "PREMIER", 2: "DEUXIÈME", 3: "TROISIÈME" };
 
 const fullName = (row: { name: string; surname: string }): string =>
@@ -65,12 +67,13 @@ export const exportPvTermToPdf = async (
   schoolHeader: SchoolHeader,
   filename: string,
   sectionLabel?: string,
+  orientation: PvOrientation = "portrait",
 ): Promise<void> => {
   const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
     import("jspdf"),
     import("jspdf-autotable"),
   ]);
-  const doc = new jsPDF();
+  const doc = new jsPDF({ orientation });
   const pageWidth = doc.internal.pageSize.getWidth();
   const centerX = pageWidth / 2;
 
@@ -157,12 +160,13 @@ export const exportPvAnnualToPdf = async (
   schoolHeader: SchoolHeader,
   filename: string,
   sectionLabel?: string,
+  orientation: PvOrientation = "portrait",
 ): Promise<void> => {
   const [{ default: jsPDF }, { default: autoTable }] = await Promise.all([
     import("jspdf"),
     import("jspdf-autotable"),
   ]);
-  const doc = new jsPDF();
+  const doc = new jsPDF({ orientation });
   const pageWidth = doc.internal.pageSize.getWidth();
   const centerX = pageWidth / 2;
 

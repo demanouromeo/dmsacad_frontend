@@ -18,7 +18,11 @@ import {
   type PvSortMode,
   type PvTermRow,
 } from "../../../utils/pv/pvCompute";
-import { exportPvAnnualToPdf, exportPvTermToPdf } from "../../../utils/pv/exportPvPdf";
+import {
+  exportPvAnnualToPdf,
+  exportPvTermToPdf,
+  type PvOrientation,
+} from "../../../utils/pv/exportPvPdf";
 import {
   buildTimestampedFilename,
   capitalizeSectionName,
@@ -102,6 +106,7 @@ const PvManager = () => {
   const [selectedClasseId, setSelectedClasseId] = useState<number | null>(null);
   const [selectedTerm, setSelectedTerm] = useState(TERMS[0]);
   const [sortMode, setSortMode] = useState<PvSortMode>("alpha");
+  const [orientation, setOrientation] = useState<PvOrientation>("portrait");
 
   const [isSaving, setIsSaving] = useState(false);
   const [printProgress, setPrintProgress] = useState<LoadingOverlayProgress | null>(null);
@@ -191,6 +196,7 @@ const PvManager = () => {
           schoolHeader,
           filename,
           capitalizeSectionName(section),
+          orientation,
         );
         showToast("PV généré avec succès.", { type: "info" });
       }
@@ -230,7 +236,7 @@ const PvManager = () => {
           [`Section ${capitalizeSectionName(section)}`],
           "pdf",
         );
-        await exportPvTermToPdf(selectedTerm, classe.classe_name, schoolYear, isApc, rows, schoolHeader, filename, capitalizeSectionName(section));
+        await exportPvTermToPdf(selectedTerm, classe.classe_name, schoolYear, isApc, rows, schoolHeader, filename, capitalizeSectionName(section), orientation);
       }
       showToast(
         anyPrinted ? "PV générés avec succès." : "Aucune classe avec des élèves cette année.",
@@ -259,7 +265,7 @@ const PvManager = () => {
           [`Section ${capitalizeSectionName(section)}`],
           "pdf",
         );
-        await exportPvAnnualToPdf(selectedClasse.classe_name, schoolYear, rows, schoolHeader, filename, capitalizeSectionName(section));
+        await exportPvAnnualToPdf(selectedClasse.classe_name, schoolYear, rows, schoolHeader, filename, capitalizeSectionName(section), orientation);
         showToast("PV annuel généré avec succès.", { type: "info" });
       }
     } catch (error) {
@@ -298,7 +304,7 @@ const PvManager = () => {
           [`Section ${capitalizeSectionName(section)}`],
           "pdf",
         );
-        await exportPvAnnualToPdf(classe.classe_name, schoolYear, rows, schoolHeader, filename, capitalizeSectionName(section));
+        await exportPvAnnualToPdf(classe.classe_name, schoolYear, rows, schoolHeader, filename, capitalizeSectionName(section), orientation);
       }
       showToast(
         anyPrinted ? "PV annuels générés avec succès." : "Aucune classe avec des élèves cette année.",
@@ -430,6 +436,30 @@ const PvManager = () => {
                 onChange={() => setSortMode("merit")}
               />
               <span className="label-text">Par ordre de mérite</span>
+            </label>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-6">
+            <span className="font-medium">Orientation du PDF</span>
+            <label className="label cursor-pointer gap-2">
+              <input
+                type="radio"
+                name="pvOrientation"
+                className="radio radio-sm"
+                checked={orientation === "portrait"}
+                onChange={() => setOrientation("portrait")}
+              />
+              <span className="label-text">Portrait</span>
+            </label>
+            <label className="label cursor-pointer gap-2">
+              <input
+                type="radio"
+                name="pvOrientation"
+                className="radio radio-sm"
+                checked={orientation === "landscape"}
+                onChange={() => setOrientation("landscape")}
+              />
+              <span className="label-text">Paysage</span>
             </label>
           </div>
 
