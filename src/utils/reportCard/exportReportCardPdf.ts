@@ -623,7 +623,7 @@ const drawStudentPage = (
   // Nom et visa prof. principal (Appr columns) | Fait à.../Le X/The Y (Profil section).
   const sigTextTop = footerSigTop + 4;
   const effortWrapped: string[] = doc.splitTextToSize(
-    `Un effort s'impose ${student.effortLine.replace(/^Un effort s'impose\s*/i, "")}`,
+    student.effortLine,
     fcx(4) - fcx(0) - 2,
   );
   effortWrapped.slice(0, 3).forEach((line, i) => {

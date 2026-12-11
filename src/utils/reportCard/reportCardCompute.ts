@@ -426,16 +426,19 @@ export const computeClassified = (
   return rate >= classifiedParam.nb_matieres_rate;
 };
 
-// computeUnEffortSimposeEn() - for each subject of the classe, treat a missing subjectAverage (no
-// marks at all) as 0 (per the reference computeAverage(), same "0 not excluded" rule as the
-// classe-wide [Min-Max] computation above - a deliberately different rule from the student's own
-// term-average, which excludes a no-data subject entirely rather than scoring it 0).
+// computeUnEffortSimposeEn() - lists the subjects where the student's average is below 10. A subject
+// with no mark at all is ignored (neither listed nor counted for the "in all subjects" majority);
+// a student with no mark anywhere gets an empty line.
 const computeEffortLine = (
   subjectMoys: { subjectTitle: string; moy: number | null }[],
   language: "fr" | "en",
 ): string => {
-  const weakSubjects = subjectMoys.filter((s) => (s.moy ?? 0) < 10);
-  if (subjectMoys.length > 0 && weakSubjects.length > subjectMoys.length / 2) {
+  const graded = subjectMoys.filter((s) => s.moy !== null);
+  if (graded.length === 0) {
+    return "";
+  }
+  const weakSubjects = graded.filter((s) => (s.moy as number) < 10);
+  if (weakSubjects.length > graded.length / 2) {
     return language === "en" ? "Put an effort in all the subjects" : "Un effort s'impose en tout";
   }
   if (weakSubjects.length === 0) {
