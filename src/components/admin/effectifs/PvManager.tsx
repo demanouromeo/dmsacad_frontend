@@ -52,7 +52,7 @@ const termCsvColumnsNonApc: ExportColumn<PvTermRow>[] = [
   { header: "M Eval1", accessor: (r) => formatPvNumber(r.eval1) },
   { header: "M Eval2", accessor: (r) => formatPvNumber(r.eval2) },
   { header: "Moy", accessor: (r) => formatPvNumber(r.moy) },
-  { header: "Rang", accessor: (r) => formatPvTermRang(r.rang) },
+  { header: "Rang", accessor: (r) => formatPvTermRang(r.rang, r.sexe) },
   { header: "Observations", accessor: (r) => r.observation },
 ];
 

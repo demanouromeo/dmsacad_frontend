@@ -70,7 +70,9 @@ const getNonApcShortObservation = (moy: number): string => {
   return match ? match[1] : "";
 };
 
-export const formatPvTermRang = (rang: number | null): string => (rang === null ? "NC" : String(rang));
+// Same wording as the bulletins ("1er"/"1ère", "2ème", ..., "NC"), see formatRangText.
+export const formatPvTermRang = (rang: number | null, sexe: string): string =>
+  formatRangText(rang, sexe, "fr");
 
 // Plain, unpadded number display ("7", "9.66", not "07.00") - matches the sample PVs' own raw
 // styling, same "Mark values are raw numbers" precedent as exportAllMarksReport.ts's own per-mark

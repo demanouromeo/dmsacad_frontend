@@ -136,7 +136,7 @@ export const exportPvTermToPdf = async (
           formatPvNumber(r.eval1),
           formatPvNumber(r.eval2),
           formatPvNumber(r.moy),
-          formatPvTermRang(r.rang),
+          formatPvTermRang(r.rang, r.sexe),
           r.observation,
         ],
   );
