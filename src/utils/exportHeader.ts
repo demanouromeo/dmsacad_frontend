@@ -243,13 +243,13 @@ export const drawPdfSignature = (
   return y;
 };
 
-// Faint, centered, full-page logo watermark - drawn on every page of every PDF export (see
-// drawPdfFooters below, which is the one call every export already makes on every page). Sized
-// off the page width rather than a fixed size so it reads the same on both the letterhead's own
-// small corner logo and this much larger background mark; height is derived from the logo's own
-// natural aspect ratio so a non-square logo doesn't get stretched.
+// Faint, centered logo watermark - drawn on every page of every PDF export (see drawPdfFooters
+// below, which is the one call every export already makes on every page). The logo is fitted in a
+// WATERMARK_MAX_SIZE x WATERMARK_MAX_SIZE box (250 points, ~88mm) keeping its own aspect ratio, so
+// it has the same size in portrait and landscape and is never stretched; the box is centered on
+// the page.
 const WATERMARK_OPACITY = 0.08;
-const WATERMARK_WIDTH_RATIO = 0.6;
+const WATERMARK_MAX_SIZE = (250 * 25.4) / 72; // 250pt in mm (jsPDF's unit here)
 
 const drawPdfWatermark = (doc: jsPDF, header: SchoolHeader): void => {
   const { logoImage } = header;
@@ -258,12 +258,11 @@ const drawPdfWatermark = (doc: jsPDF, header: SchoolHeader): void => {
   }
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
-  const width = pageWidth * WATERMARK_WIDTH_RATIO;
-  const aspect =
-    logoImage.naturalWidth && logoImage.naturalHeight
-      ? logoImage.naturalHeight / logoImage.naturalWidth
-      : 1;
-  const height = width * aspect;
+  const naturalW = logoImage.naturalWidth || 1;
+  const naturalH = logoImage.naturalHeight || 1;
+  const scale = Math.min(WATERMARK_MAX_SIZE / naturalW, WATERMARK_MAX_SIZE / naturalH);
+  const width = naturalW * scale;
+  const height = naturalH * scale;
   const x = (pageWidth - width) / 2;
   const y = (pageHeight - height) / 2;
   try {
