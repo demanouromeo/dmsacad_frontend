@@ -4,6 +4,7 @@ import type { ApiResult } from "../interfaces/ApiResult";
 import type { ApcLevel } from "../interfaces/ApcLevel";
 import type { ClasseOfSubject } from "../interfaces/ClasseOfSubject";
 import type { VpClasse } from "../interfaces/VpClasse";
+import { fetchGetWithRetry } from "./fetchWithRetry";
 
 const NETWORK_ERROR_RESULT: ApiResult = {
   status: false,
@@ -27,7 +28,7 @@ export class ClasseReader {
       `&year=${encodeURIComponent(year)}` +
       `&section=${encodeURIComponent(section)}`;
     try {
-      const response = await fetch(targetUrl, {
+      const response = await fetchGetWithRetry(targetUrl, {
         method: "GET",
         headers: {
           accept: "application/json",
@@ -181,7 +182,7 @@ export class ClasseReader {
       `&year=${encodeURIComponent(year)}` +
       `&section=${encodeURIComponent(section)}`;
     try {
-      const response = await fetch(targetUrl, {
+      const response = await fetchGetWithRetry(targetUrl, {
         method: "GET",
         headers: {
           accept: "application/json",

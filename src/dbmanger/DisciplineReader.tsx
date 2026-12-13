@@ -2,6 +2,7 @@ import { MyConstants } from "./MyConstants";
 import type { DisciplineRosterRow } from "../interfaces/DisciplineRosterRow";
 import type { DisciplineOfClasseRow } from "../interfaces/DisciplineOfClasseRow";
 import type { ApiResult } from "../interfaces/ApiResult";
+import { fetchGetWithRetry } from "./fetchWithRetry";
 
 const NETWORK_ERROR_RESULT: ApiResult = {
   status: false,
@@ -68,7 +69,7 @@ export class DisciplineReader {
       `&term_id=${termId}` +
       `&classe_id=${classeId}`;
     try {
-      const response = await fetch(targetUrl, {
+      const response = await fetchGetWithRetry(targetUrl, {
         method: "GET",
         headers: {
           accept: "application/json",

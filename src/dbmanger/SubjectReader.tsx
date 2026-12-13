@@ -3,6 +3,7 @@ import type { Subject } from "../interfaces/Subject";
 import type { SubjectClasseRow } from "../interfaces/SubjectClasseRow";
 import type { SubjectCompetence } from "../interfaces/SubjectCompetence";
 import type { ApiResult } from "../interfaces/ApiResult";
+import { fetchGetWithRetry } from "./fetchWithRetry";
 
 const NETWORK_ERROR_RESULT: ApiResult = {
   status: false,
@@ -205,7 +206,7 @@ export class SubjectReader {
       `&section=${encodeURIComponent(section)}` +
       `&classe_id=${classeId}`;
     try {
-      const response = await fetch(targetUrl, {
+      const response = await fetchGetWithRetry(targetUrl, {
         method: "GET",
         headers: {
           accept: "application/json",
@@ -336,7 +337,7 @@ export class SubjectReader {
       `&subject_id=${subjectId}` +
       `&term_id=${termId}`;
     try {
-      const response = await fetch(targetUrl, {
+      const response = await fetchGetWithRetry(targetUrl, {
         method: "GET",
         headers: {
           accept: "application/json",

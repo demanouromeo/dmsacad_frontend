@@ -16,8 +16,8 @@ export interface MarkInput {
   isEmpty: number;
 }
 
-const MARK_FETCH_MAX_ATTEMPTS = 3;
-const MARK_FETCH_RETRY_DELAY_MS = 400;
+const MARK_FETCH_MAX_ATTEMPTS = 6;
+const MARK_FETCH_RETRY_DELAY_MS = 500;
 
 const delay = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 

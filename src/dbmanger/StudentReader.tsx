@@ -4,6 +4,7 @@ import type { StudentClasseInfo } from "../interfaces/StudentClasseInfo";
 import type { StudentSectionSummaryRow } from "../interfaces/StudentSectionSummaryRow";
 import type { ApiResult } from "../interfaces/ApiResult";
 import type { StudentSearchResult } from "../interfaces/StudentSearchResult";
+import { fetchGetWithRetry } from "./fetchWithRetry";
 
 const NETWORK_ERROR_RESULT: ApiResult = {
   status: false,
@@ -68,7 +69,7 @@ export class StudentReader {
       `&year=${encodeURIComponent(year)}` +
       `&classe_id=${classeId}`;
     try {
-      const response = await fetch(targetUrl, {
+      const response = await fetchGetWithRetry(targetUrl, {
         method: "GET",
         headers: {
           accept: "application/json",
@@ -101,7 +102,7 @@ export class StudentReader {
       `&year=${encodeURIComponent(year)}` +
       `&classe_id=${classeId}`;
     try {
-      const response = await fetch(targetUrl, {
+      const response = await fetchGetWithRetry(targetUrl, {
         method: "GET",
         headers: {
           accept: "application/json",

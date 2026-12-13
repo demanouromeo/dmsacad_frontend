@@ -4,6 +4,7 @@ import type { SchoolConfig } from "../interfaces/SchoolConfig";
 import type { ApiResult } from "../interfaces/ApiResult";
 import type { SchoolHeaderConfig } from "../interfaces/SchoolHeaderConfig";
 import type { AnnualReportCardParams } from "../interfaces/AnnualReportCardParams";
+import { fetchGetWithRetry } from "./fetchWithRetry";
 
 const NETWORK_ERROR_RESULT: ApiResult = {
   status: false,
@@ -195,7 +196,7 @@ export class SchoolInfoReader {
       `${MyConstants.getBaseUrl()}api/configs/getAnnualReportCardParams` +
       `?connection=${encodeURIComponent(connection)}&year=${encodeURIComponent(year)}`;
     try {
-      const response = await fetch(targetUrl, {
+      const response = await fetchGetWithRetry(targetUrl, {
         method: "GET",
         headers: {
           accept: "application/json",

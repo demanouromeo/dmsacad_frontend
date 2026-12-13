@@ -3,6 +3,7 @@ import type { Staff } from "../interfaces/Staff";
 import type { StaffSummary } from "../interfaces/StaffSummary";
 import type { CourseAssignment } from "../interfaces/CourseAssignment";
 import type { ApiResult } from "../interfaces/ApiResult";
+import { fetchGetWithRetry } from "./fetchWithRetry";
 
 const NETWORK_ERROR_RESULT: ApiResult = {
   status: false,
@@ -32,7 +33,7 @@ export class StaffReader {
       `?connection=${encodeURIComponent(connection)}` +
       `&year=${encodeURIComponent(year)}`;
     try {
-      const response = await fetch(targetUrl, {
+      const response = await fetchGetWithRetry(targetUrl, {
         method: "GET",
         headers: {
           accept: "application/json",
@@ -307,7 +308,7 @@ export class StaffReader {
       `&year=${encodeURIComponent(year)}` +
       `&section=${encodeURIComponent(section)}`;
     try {
-      const response = await fetch(targetUrl, {
+      const response = await fetchGetWithRetry(targetUrl, {
         method: "GET",
         headers: {
           accept: "application/json",

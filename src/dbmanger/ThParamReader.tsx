@@ -1,6 +1,7 @@
 import { MyConstants } from "./MyConstants";
 import type { ApiResult } from "../interfaces/ApiResult";
 import type { ThParam } from "../interfaces/ThParam";
+import { fetchGetWithRetry } from "./fetchWithRetry";
 
 const NETWORK_ERROR_RESULT: ApiResult = {
   status: false,
@@ -21,7 +22,7 @@ export class ThParamReader {
       `${MyConstants.getBaseUrl()}api/th/thParamOfYear` +
       `?connection=${encodeURIComponent(connection)}&year=${encodeURIComponent(year)}`;
     try {
-      const response = await fetch(targetUrl, {
+      const response = await fetchGetWithRetry(targetUrl, {
         method: "GET",
         headers: {
           accept: "application/json",
