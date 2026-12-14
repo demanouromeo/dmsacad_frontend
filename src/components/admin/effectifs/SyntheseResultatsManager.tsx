@@ -162,6 +162,7 @@ const SyntheseResultatsManager = () => {
             moy: s.avgAnnual,
             isClassified: s.isClassifiedAnnual,
             absNonJust: s.disciplineAnnual.absNonJust,
+            isExcluded: s.decision.kind === "exclu",
           })),
           thParam,
         );

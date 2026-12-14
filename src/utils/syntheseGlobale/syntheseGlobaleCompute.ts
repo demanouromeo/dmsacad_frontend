@@ -15,6 +15,8 @@ export interface SyntheseGlobaleStudentInput {
   isClassified: boolean;
   absNonJust: number;
   exclusionJours: number;
+  // Annual only: student's decision is "exclu" -> never makes the annual Honor Roll.
+  isExcluded?: boolean;
 }
 
 export interface SyntheseGlobaleRow {
@@ -72,7 +74,7 @@ export const buildSyntheseGlobaleRow = (
   let tableauHEncourag = 0;
   let tableauHonneurEF = 0;
   students.forEach((s) => {
-    const eligibility = computeThEligibility(thParam, s.absNonJust, s.moy, s.isClassified);
+    const eligibility = computeThEligibility(thParam, s.absNonJust, s.moy, s.isClassified, s.isExcluded === true);
     if (eligibility.felicitation) {
       tableauHonneurEF += 1;
     } else if (eligibility.encouragement) {

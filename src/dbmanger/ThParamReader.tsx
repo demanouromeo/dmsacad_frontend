@@ -43,14 +43,15 @@ export class ThParamReader {
   // ADMIN-only (ThParamController::saveThParam, role:ADMIN group) - creates or updates the current
   // school year's single row, backend-side (find-then-update-or-create by sy_id, same as
   // ClassifiedparamController::saveClassifiedParamOfYear - never two separate save/update calls from
-  // here). lb_default/ub_default are sent equal to lb/ub - there's no separate "restore to default"
-  // UI on this screen, so the "default" pair just tracks whatever was last explicitly saved.
+  // here). a1 = lb_default (minimum average for the Honor Roll), b1 = a2 = lb, b2 = a3 = ub, b3 = 20 (constant).
+  // ub_default simply mirrors lb.
   // seuil_abs_default is deliberately not sent - the backend only ever sets it once, on first create
   // (mirroring its own update path, which leaves that column untouched).
   public static saveThParam = async (
     accessToken: string | null,
     connection: string,
     year: string,
+    lbDefault: number,
     lb: number,
     ub: number,
     seuilAbs: number,
@@ -70,8 +71,8 @@ export class ThParamReader {
           year,
           lb,
           ub,
-          lb_default: lb,
-          ub_default: ub,
+          lb_default: lbDefault,
+          ub_default: lb,
           seuil_abs: seuilAbs,
           val1,
         }),

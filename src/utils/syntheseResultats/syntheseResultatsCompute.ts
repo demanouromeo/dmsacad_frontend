@@ -85,6 +85,8 @@ export interface HonorRollStudentInput {
   moy: number;
   isClassified: boolean;
   absNonJust: number;
+  // Annual only: student's decision is "exclu" -> never makes the annual Honor Roll.
+  isExcluded?: boolean;
 }
 
 const isFemale = (sexe: string): boolean => sexe.toLowerCase() === "f";
@@ -105,8 +107,13 @@ export const buildHonorRollRow = (
   const garcons = students.filter((s) => !isFemale(s.sexe));
   const filles = students.filter((s) => isFemale(s.sexe));
 
+  // Encouragement/félicitations are exclusive bands in computeThEligibility, but this report's counts
+  // stay cumulative (TH >= Encouragements >= Félicitations): a félicitations student counts as encouraged too.
   const countBy = (list: HonorRollStudentInput[], flag: "deserves" | "encouragement" | "felicitation") =>
-    list.filter((s) => computeThEligibility(thParam, s.absNonJust, s.moy, s.isClassified)[flag]).length;
+    list.filter((s) => {
+      const e = computeThEligibility(thParam, s.absNonJust, s.moy, s.isClassified, s.isExcluded === true);
+      return flag === "encouragement" ? e.encouragement || e.felicitation : e[flag];
+    }).length;
 
   return {
     classeName,

@@ -101,7 +101,7 @@ const CHECK_X = 51;
 // rounds of feedback - encouragement 2mm left (both kinds); felicitation 4mm right on APC, 14mm
 // right on non-APC (non-APC's 10mm one-off plus the 4mm applied to both kinds since).
 const CHECK_ENC_X = CHECK_X - 2;
-const CHECK_FEL_X = CHECK_X + 4;
+const CHECK_FEL_X = CHECK_X + 11; // APC: tuned by feedback (moved 6mm right).
 const CHECK_FEL_X_NON_APC = CHECK_X + 14;
 const CHECK_ENC_Y = 164;
 const CHECK_FEL_Y = 172;

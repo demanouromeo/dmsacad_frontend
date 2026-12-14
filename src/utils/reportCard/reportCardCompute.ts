@@ -152,32 +152,34 @@ export interface ThEligibility {
   felicitation: boolean;
 }
 
-// computeThEligibility() - ported from the user's reference Tableau d'honneur (Honor Roll)
-// algorithm, shared by getThText (the RC's own "APPRÉCIATION DU TRAVAIL" line) and the dedicated
-// whole-section Honor Roll PDF (exportThPdf.ts, which also needs the encouragement/felicitation
-// booleans individually to tick the certificate's two checkboxes). thParam.lb_default is the
-// minimum term average required to make the roll at all; thParam.lb/thParam.ub are the (lower)
-// encouragement and (higher) félicitations thresholds respectively - both independently gated by
-// the same absUnjust < thParam.seuil_abs discipline check. A student meeting the félicitations
-// threshold necessarily also meets the lower encouragement one, so both can be true together -
-// matches the certificate's two independent checkboxes, which can both be ticked at once.
+// computeThEligibility() - Tableau d'honneur (Honor Roll) algorithm shared by getThText (the RC's own
+// "APPRÉCIATION DU TRAVAIL" line), the dedicated whole-section Honor Roll PDFs (exportThPdf.ts /
+// exportThAnnualPdf.ts) and the synthesis reports. The three parameter intervals (ThParamManager) are
+// a1 = thParam.lb_default, b1 = a2 = thParam.lb, b2 = a3 = thParam.ub, b3 = 20:
+//   - Honor Roll: classified, absUnjust < thParam.seuil_abs, not excluded (annual only) and avg >= a1.
+//   - Encouragement: on top of that, avg >= a2.
+//   - Félicitations: on top of that, avg >= b2 (= a3, up to b3 = 20).
+// A félicitations student therefore also has the encouragement flag (both boxes can be ticked together),
+// while the encouragement-only band is [a2, b2[. isExcluded must be true for
+// an annual student whose decision is "exclu" - an excluded student never makes the annual Honor Roll.
 export const computeThEligibility = (
   thParam: ThParam | null,
   absUnjust: number,
   avgTerm: number,
   isClassified: boolean,
+  isExcluded = false,
 ): ThEligibility => {
-  if (!thParam) {
-    return { deserves: false, encouragement: false, felicitation: false };
+  const none = { deserves: false, encouragement: false, felicitation: false };
+  if (!thParam || isExcluded || !isClassified || !(absUnjust < thParam.seuil_abs)) {
+    return none;
   }
-  const deserves = avgTerm >= thParam.lb_default && isClassified && absUnjust < thParam.seuil_abs;
-  if (!deserves) {
-    return { deserves: false, encouragement: false, felicitation: false };
+  if (!(avgTerm >= thParam.lb_default)) {
+    return none;
   }
   return {
     deserves: true,
-    encouragement: avgTerm >= thParam.lb && absUnjust < thParam.seuil_abs,
-    felicitation: avgTerm >= thParam.ub && absUnjust < thParam.seuil_abs,
+    encouragement: avgTerm >= thParam.lb,
+    felicitation: avgTerm >= thParam.ub,
   };
 };
 

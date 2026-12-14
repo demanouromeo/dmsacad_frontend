@@ -165,6 +165,7 @@ const SyntheseGlobaleManager = () => {
             isClassified: s.isClassifiedAnnual,
             absNonJust: s.disciplineAnnual.absNonJust,
             exclusionJours: s.disciplineAnnual.exclusionJours,
+            isExcluded: s.decision.kind === "exclu",
           })),
           data.classeStats,
           thParam,
