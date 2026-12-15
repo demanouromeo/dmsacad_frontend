@@ -4,6 +4,7 @@ import type { LockRow } from "../interfaces/LockRow";
 import type { ApiResult } from "../interfaces/ApiResult";
 import type { FillRateNonApcRow } from "../interfaces/FillRateNonApcRow";
 import type { FillRateApcRow } from "../interfaces/FillRateApcRow";
+import { markCache } from "../cache/markCache";
 
 const NETWORK_ERROR_RESULT: ApiResult = {
   status: false,
@@ -62,7 +63,15 @@ export class MarkReader {
     classeId: number,
     subjectId: number,
     dbsequence: number,
+    options?: { fresh?: boolean },
   ): Promise<Mark[]> => {
+    // Served from the in-memory year cache unless a fresh server read is requested (mark entry).
+    if (!options?.fresh) {
+      const cached = await markCache.getSeqMarks(accessToken, connection, year, classeId, subjectId, dbsequence);
+      if (cached) {
+        return cached;
+      }
+    }
     const targetUrl =
       `${MyConstants.getBaseUrl()}api/students/getSeqMarks` +
       `?connection=${encodeURIComponent(connection)}` +
@@ -71,7 +80,11 @@ export class MarkReader {
       `&subject_id=${subjectId}` +
       `&sequence=${dbsequence}`;
     try {
-      return await fetchMarksWithRetry(targetUrl, accessToken);
+      const marks = await fetchMarksWithRetry(targetUrl, accessToken);
+      if (options?.fresh) {
+        markCache.replaceSeqMarks(connection, year, classeId, subjectId, dbsequence, marks);
+      }
+      return marks;
     } catch (error) {
       console.error(`MarkReader.fetchSeqMarks(): Error fetching marks: ${error}`);
       return [];
@@ -88,7 +101,22 @@ export class MarkReader {
     subjectId: number,
     termId: number,
     subjectCompetenceId: number,
+    options?: { fresh?: boolean },
   ): Promise<Mark[]> => {
+    if (!options?.fresh) {
+      const cached = await markCache.getCompMarks(
+        accessToken,
+        connection,
+        year,
+        classeId,
+        subjectId,
+        termId,
+        subjectCompetenceId,
+      );
+      if (cached) {
+        return cached;
+      }
+    }
     const targetUrl =
       `${MyConstants.getBaseUrl()}api/students/getCompMarks` +
       `?connection=${encodeURIComponent(connection)}` +
@@ -98,7 +126,11 @@ export class MarkReader {
       `&term_id=${termId}` +
       `&subject_competence_id=${subjectCompetenceId}`;
     try {
-      return await fetchMarksWithRetry(targetUrl, accessToken);
+      const marks = await fetchMarksWithRetry(targetUrl, accessToken);
+      if (options?.fresh) {
+        markCache.replaceCompMarks(connection, year, classeId, subjectId, termId, subjectCompetenceId, marks);
+      }
+      return marks;
     } catch (error) {
       console.error(`MarkReader.fetchCompMarks(): Error fetching marks: ${error}`);
       return [];
@@ -112,8 +144,9 @@ export class MarkReader {
     subjectId: number,
     dbsequence: number,
     rows: MarkInput[],
+    classeId?: number,
   ): Promise<ApiResult> => {
-    return MarkReader.postJson(
+    const result = await MarkReader.postJson(
       "api/students/saveSeqMarks",
       accessToken,
       {
@@ -126,6 +159,11 @@ export class MarkReader {
       },
       "saveSeqMarks",
     );
+    // Write-through: the server accepted the rows, patch the cached year data instead of reloading it.
+    if (result.status) {
+      markCache.applySeqSave(connection, year, classeId, subjectId, dbsequence, rows);
+    }
+    return result;
   };
 
   public static saveCompMarks = async (
@@ -136,8 +174,9 @@ export class MarkReader {
     termId: number,
     subjectCompetenceId: number,
     rows: MarkInput[],
+    classeId?: number,
   ): Promise<ApiResult> => {
-    return MarkReader.postJson(
+    const result = await MarkReader.postJson(
       "api/students/saveCompMarks",
       accessToken,
       {
@@ -151,6 +190,10 @@ export class MarkReader {
       },
       "saveCompMarks",
     );
+    if (result.status) {
+      markCache.applyCompSave(connection, year, classeId, subjectId, termId, subjectCompetenceId, rows);
+    }
+    return result;
   };
 
   // LockController::locksOfYear - every lock_sequence row for the year, keyed by `seq` only

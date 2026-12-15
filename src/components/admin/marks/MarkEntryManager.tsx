@@ -328,6 +328,7 @@ const MarkEntryManager = () => {
           selectedSubjectId,
           selectedTerm,
           selectedCompetenceId as number,
+          { fresh: true },
         )
       : await MarkReader.fetchSeqMarks(
           accessToken,
@@ -336,6 +337,7 @@ const MarkEntryManager = () => {
           selectedClasseId,
           selectedSubjectId,
           dbsequence,
+          { fresh: true },
         );
     const byStudId = new Map(rows.map((r) => [r.stud_id, r]));
     const next = new Map<number, MarkEntry>();
@@ -511,6 +513,7 @@ const MarkEntryManager = () => {
           selectedTerm,
           selectedCompetenceId as number,
           rows,
+          selectedClasseId ?? undefined,
         )
       : MarkReader.saveSeqMarks(
           accessToken,
@@ -519,6 +522,7 @@ const MarkEntryManager = () => {
           selectedSubjectId,
           dbsequence,
           rows,
+          selectedClasseId ?? undefined,
         );
   };
 
@@ -780,6 +784,7 @@ const MarkEntryManager = () => {
           selectedSubjectId,
           selectedTerm,
           sourceId,
+          { fresh: true },
         )
       : await MarkReader.fetchSeqMarks(
           accessToken,
@@ -788,6 +793,7 @@ const MarkEntryManager = () => {
           selectedClasseId,
           selectedSubjectId,
           computeDbSequence(selectedTerm, sourceId),
+          { fresh: true },
         );
     const rows: MarkInput[] = sourceRows
       .filter((r) => r.isEmpty !== 1)
@@ -806,6 +812,7 @@ const MarkEntryManager = () => {
           selectedTerm,
           targetId,
           rows,
+          selectedClasseId ?? undefined,
         )
       : await MarkReader.saveSeqMarks(
           accessToken,
@@ -814,6 +821,7 @@ const MarkEntryManager = () => {
           selectedSubjectId,
           computeDbSequence(selectedTerm, targetId),
           rows,
+          selectedClasseId ?? undefined,
         );
     setIsSaving(false);
     showToast(result.status ? copyT.success(rows.length) : copyT.failure, {
@@ -861,8 +869,17 @@ const MarkEntryManager = () => {
             selectedTerm,
             competence.subject_competence_id,
             markRows,
+            selectedClasseId ?? undefined,
           )
-        : await MarkReader.saveSeqMarks(accessToken, connection, schoolYear, selectedSubjectId, column, markRows);
+        : await MarkReader.saveSeqMarks(
+            accessToken,
+            connection,
+            schoolYear,
+            selectedSubjectId,
+            column,
+            markRows,
+            selectedClasseId ?? undefined,
+          );
       if (result.status) {
         imported += rows.length;
       } else {

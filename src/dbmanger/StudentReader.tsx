@@ -1,4 +1,5 @@
 import { MyConstants } from "./MyConstants";
+import { markCache } from "../cache/markCache";
 import type { Student } from "../interfaces/Student";
 import type { StudentClasseInfo } from "../interfaces/StudentClasseInfo";
 import type { StudentSectionSummaryRow } from "../interfaces/StudentSectionSummaryRow";
@@ -546,6 +547,8 @@ export class StudentReader {
         },
         body: JSON.stringify(body),
       });
+      // A student/subject/classe write can change which marks belong to a classe: drop the year cache.
+      markCache.invalidateAll();
       return await response.json();
     } catch (error) {
       console.error(`StudentReader.${callerName}(): Error: ${error}`);

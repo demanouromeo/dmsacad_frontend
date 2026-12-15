@@ -1,4 +1,5 @@
 import { MyConstants } from "./MyConstants";
+import { markCache } from "../cache/markCache";
 import type { Classe } from "../interfaces/Classe";
 import type { ApiResult } from "../interfaces/ApiResult";
 import type { ApcLevel } from "../interfaces/ApcLevel";
@@ -608,6 +609,8 @@ export class ClasseReader {
         },
         body: JSON.stringify(body),
       });
+      // A student/subject/classe write can change which marks belong to a classe: drop the year cache.
+      markCache.invalidateAll();
       return await response.json();
     } catch (error) {
       console.error(`ClasseReader.${callerName}(): Error: ${error}`);

@@ -3,6 +3,8 @@ import { useCookies } from "react-cookie";
 import { MyReader } from "../dbmanger/MyReader";
 import { SchoolInfoReader } from "../dbmanger/SchoolInfoReader";
 import { MyConstants } from "../dbmanger/MyConstants";
+import { ClasseReader } from "../dbmanger/ClasseReader";
+import { markCache } from "../cache/markCache";
 import { decodeJwtPayload } from "../dbmanger/jwt";
 import type { AuthPayload } from "../interfaces/AuthPayload";
 import { AuthContext, type AuthContextValue } from "./authContext";
@@ -110,6 +112,38 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [connection, schoolYear, accessToken]);
 
+  // Loads every mark of the school year into the in-memory cache (one request pair per classe, 2 in
+  // parallel) shortly after login, for the roles that print/consult results. Report cards, honor
+  // rolls, PV, classement and statistics then read marks from memory instead of hitting the server
+  // once per (subject x sequence). Marks entered afterwards are written through the cache
+  // (MarkReader.save*), so the year is never reloaded wholesale.
+  const role = authPayload?.role;
+  useEffect(() => {
+    if (!connection || !schoolYear || !section || !accessToken) {
+      return;
+    }
+    if (role !== "ADMIN" && role !== "SG" && role !== "CENSEUR") {
+      return;
+    }
+    let cancelled = false;
+    const timer = setTimeout(async () => {
+      const classes = await ClasseReader.fetchClasses(accessToken, connection, schoolYear, section);
+      if (cancelled || classes.length === 0) {
+        return;
+      }
+      await markCache.preload(
+        accessToken,
+        connection,
+        schoolYear,
+        classes.map((c) => c.classe_id),
+      );
+    }, 1500);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [connection, schoolYear, section, accessToken, role]);
+
   const setSchoolYear = (year: string) => {
     setSchoolYearState(year);
     MyConstants.getSelectionStorage().setItem(MyConstants.SCHOOL_YEAR_KEY, year);
@@ -123,6 +157,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const logout = () => {
     // Fire-and-forget: revoking server-side shouldn't block clearing local state/navigating away.
     MyReader.logout(accessToken);
+    markCache.invalidateAll();
     setAccessToken(null);
     setAuthPayload(null);
   };
