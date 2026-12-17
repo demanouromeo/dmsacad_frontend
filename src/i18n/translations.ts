@@ -156,6 +156,27 @@ export const exportTranslations = {
   },
 };
 
+export const navDrawerTranslations = {
+  fr: {
+    showMenus: "Afficher les menus",
+    title: "Menus",
+    searchPlaceholder: "Filtrer les menus...",
+    close: "Fermer",
+    noResults: "Aucun menu trouvé.",
+    expand: "Déplier",
+    collapse: "Replier",
+  },
+  en: {
+    showMenus: "Show menus",
+    title: "Menus",
+    searchPlaceholder: "Filter menus...",
+    close: "Close",
+    noResults: "No menu found.",
+    expand: "Expand",
+    collapse: "Collapse",
+  },
+};
+
 export const dashboardTranslations = {
   fr: {
     manageCredentialsBtn: "Gérer mes identifiants",

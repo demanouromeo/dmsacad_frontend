@@ -3,6 +3,7 @@ import { useAuth } from "../../auth/useAuth";
 import Loading from "../sharedcomp/Loading";
 import TopBanner from "../layout/TopBanner";
 import MagicAssistant from "../assistant/MagicAssistant";
+import NavDrawer from "../navigation/NavDrawer";
 
 const RequireAuth = () => {
   const { accessToken, isRestoring, schoolYear } = useAuth();
@@ -28,6 +29,7 @@ const RequireAuth = () => {
       <div key={schoolYear} className="pt-[calc(4rem+var(--safe-top))]">
         <Outlet />
       </div>
+      <NavDrawer />
       <MagicAssistant />
     </>
   );
