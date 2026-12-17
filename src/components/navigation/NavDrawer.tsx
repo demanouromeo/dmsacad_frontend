@@ -151,7 +151,7 @@ const NavDrawer = () => {
     <>
       <button
         type="button"
-        className="fixed z-50 btn btn-circle btn-lg border border-base-content/10 bg-base-100/80 backdrop-blur-md shadow-lg hover:scale-110 transition-transform duration-300 bottom-[calc(1.5rem+var(--safe-bottom))] right-[calc(6.25rem+var(--safe-right))]"
+        className="fixed z-50 btn btn-circle btn-lg border border-base-content/10 bg-base-100/80 backdrop-blur-md shadow-lg hover:scale-110 transition-transform duration-300 bottom-[calc(1.5rem+var(--safe-bottom))] left-[calc(1.5rem+var(--safe-left))]"
         onClick={() => setIsOpen((prev) => !prev)}
         aria-label={t.showMenus}
         title={t.showMenus}
