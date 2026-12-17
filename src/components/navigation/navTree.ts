@@ -132,21 +132,32 @@ const buildChildren = (key: AdminMenuKey, language: Language): NavNode[] | undef
 // The menu entries the connected role can reach - same lists the dashboard cards use (ADMIN-level
 // roles: ADMIN_MENU_ITEMS with their sub-menus; SG/CENSEUR/TEACHER: NON_ADMIN_MENU_ITEMS). Cards
 // without a route (not built yet) are left out: there is nothing to open.
+const sortNodes = (nodes: NavNode[], language: Language): NavNode[] =>
+  [...nodes]
+    .sort((a, b) => a.label.localeCompare(b.label, language, { sensitivity: "base" }))
+    .map((node) => (node.children ? { ...node, children: sortNodes(node.children, language) } : node));
+
 export const buildNavTree = (role: string | undefined, language: Language): NavNode[] => {
   const menuT = adminMenuTranslations[language];
   if (isAdminRole(role)) {
-    return ADMIN_MENU_ITEMS.filter((item) => item.to).map((item) => ({
+    return sortNodes(
+      ADMIN_MENU_ITEMS.filter((item) => item.to).map((item) => ({
+        id: item.key,
+        label: menuT[item.key],
+        icon: item.icon,
+        to: item.to as string,
+        children: buildChildren(item.key, language),
+      })),
+      language,
+    );
+  }
+  return sortNodes(
+    (NON_ADMIN_MENU_ITEMS[role ?? ""] ?? []).map((item) => ({
       id: item.key,
       label: menuT[item.key],
       icon: item.icon,
-      to: item.to as string,
-      children: buildChildren(item.key, language),
-    }));
-  }
-  return (NON_ADMIN_MENU_ITEMS[role ?? ""] ?? []).map((item) => ({
-    id: item.key,
-    label: menuT[item.key],
-    icon: item.icon,
-    to: item.to,
-  }));
+      to: item.to,
+    })),
+    language,
+  );
 };
